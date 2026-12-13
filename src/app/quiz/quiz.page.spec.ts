@@ -9,6 +9,7 @@ import { StaticTranslateLoader } from 'src/app/i18n/static-translate.loader';
 import { Languages } from 'src/app/enums/app.enum';
 import { QuestionsService } from '../services/questions.service';
 import { ResultsService } from '../services/results.service';
+import { AttemptsService } from '../services/attempts.service';
 import { QueryParams } from '../models/app.model';
 import { Question, Results } from '../models/question.model';
 import { QuestionCategories, QuestionLevels } from '../enums/questions.enum';
@@ -31,6 +32,7 @@ describe('QuizPage', () => {
 
   let questionsServiceMock: { getQuestionById: jasmine.Spy; getRandomQuestion: jasmine.Spy };
   let resultsServiceMock: { results: BehaviorSubject<Results[]>; getPercentById: jasmine.Spy };
+  let attemptsServiceMock: { startAttemptTimer: jasmine.Spy };
   let routerMock: { navigate: jasmine.Spy };
   let queryParams$: BehaviorSubject<QueryParams>;
 
@@ -53,6 +55,7 @@ describe('QuizPage', () => {
       ]),
       getPercentById: jasmine.createSpy('getPercentById').and.returnValue(of(50)),
     };
+    attemptsServiceMock = { startAttemptTimer: jasmine.createSpy('startAttemptTimer') };
     routerMock = { navigate: jasmine.createSpy('navigate') };
 
     TestBed.configureTestingModule({
@@ -60,6 +63,7 @@ describe('QuizPage', () => {
       providers: [
         { provide: QuestionsService, useValue: questionsServiceMock },
         { provide: ResultsService, useValue: resultsServiceMock },
+        { provide: AttemptsService, useValue: attemptsServiceMock },
         { provide: Router, useValue: routerMock },
         { provide: ActivatedRoute, useValue: { queryParams: queryParams$ } },
         provideTranslateService({ loader: provideTranslateLoader(StaticTranslateLoader), fallbackLang: Languages.eng, lang: Languages.eng }),
@@ -95,6 +99,7 @@ describe('QuizPage', () => {
       expect(questionsServiceMock.getQuestionById).toHaveBeenCalledWith(1);
       expect(component.question?.id).toBe(1);
       expect(component.percent$).toBeTruthy();
+      expect(attemptsServiceMock.startAttemptTimer).toHaveBeenCalledWith(1);
     }));
 
     it('should pick a random uncompleted question when randomized', fakeAsync(() => {
@@ -116,6 +121,7 @@ describe('QuizPage', () => {
 
       expect(questionsServiceMock.getRandomQuestion).toHaveBeenCalled();
       expect(component.question?.id).toBe(randomQuestion.id);
+      expect(attemptsServiceMock.startAttemptTimer).toHaveBeenCalledWith(randomQuestion.id);
     }));
   });
 

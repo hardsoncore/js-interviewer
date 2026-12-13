@@ -7,6 +7,7 @@ import { QueryParams } from '../models/app.model';
 import { Question } from '../models/question.model';
 import { QuestionsService } from '../services/questions.service';
 import { ResultsService } from '../services/results.service';
+import { AttemptsService } from '../services/attempts.service';
 import { QuestionLevels } from '../enums/questions.enum';
 import { IonicModule } from '@ionic/angular';
 import { AsyncPipe } from '@angular/common';
@@ -24,6 +25,7 @@ export class QuizPage implements OnInit, OnDestroy {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private resultsService = inject(ResultsService);
+  private attemptsService = inject(AttemptsService);
 
   questionLevels = QuestionLevels;
   question: Question | null = null;
@@ -108,16 +110,21 @@ export class QuizPage implements OnInit, OnDestroy {
             selectedId = uncompletedQuestions[0].id;
           }
 
-          this.question = this.questionsService.getQuestionById(selectedId);
-          this.percent$ = this.resultsService.getPercentById(this.question?.id);
+          this._showQuestion(this.questionsService.getQuestionById(selectedId));
         } else {
-          this.questionsService.getRandomQuestion().pipe(take(1)).subscribe(q => {
-            this.question = q;
-            this.percent$ = this.resultsService.getPercentById(this.question?.id);
-          });
+          this.questionsService.getRandomQuestion().pipe(take(1)).subscribe(randomQuestion => this._showQuestion(randomQuestion));
         }
       });
     }, 1000);
+  }
+
+  private _showQuestion(question: Question | undefined): void {
+    this.question = question;
+    this.percent$ = this.resultsService.getPercentById(this.question?.id);
+
+    if (question) {
+      this.attemptsService.startAttemptTimer(question.id);
+    }
   }
 
   private _clearQueryParams(): void {

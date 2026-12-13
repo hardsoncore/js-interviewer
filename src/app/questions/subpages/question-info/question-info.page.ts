@@ -3,14 +3,15 @@ import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute, NavigationExtras, Router } from '@angular/router';
 
 import { Question } from 'src/app/models/question.model';
-import { QuestionLevels } from 'src/app/enums/questions.enum';
-import { Colors } from 'src/app/enums/app.enum';
+import { AttemptSources } from 'src/app/enums/statistics.enum';
+import { getLevelColor } from 'src/app/utils/question-colors';
 import { QuestionsService } from 'src/app/services/questions.service';
 import { QueryParams } from 'src/app/models/app.model';
 import { combineLatest, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
 import { ResultsService } from 'src/app/services/results.service';
 import { StreakService } from 'src/app/services/streak.service';
+import { AttemptsService } from 'src/app/services/attempts.service';
 import { IonicModule } from '@ionic/angular';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -30,6 +31,7 @@ export class QuestionInfoPage implements OnInit, OnDestroy {
   private http = inject(HttpClient);
   private resultsService = inject(ResultsService);
   private streakService = inject(StreakService);
+  private attemptsService = inject(AttemptsService);
   private translate = inject(TranslateService);
 
   questionId: number;
@@ -37,6 +39,7 @@ export class QuestionInfoPage implements OnInit, OnDestroy {
   redirectedFromQuiz = false;
   isQuestionCompleted = false;
   lastUpdated: string | null = null;
+  readonly levelColor = getLevelColor;
 
   private questions: Question[] = [];
   private destroy$ = new Subject<void>();
@@ -59,6 +62,7 @@ export class QuestionInfoPage implements OnInit, OnDestroy {
     ).subscribe((question) => {
       this.isQuestionCompleted = false;
       this.question = question;
+      this.attemptsService.startAttemptTimer(question.id);
 
       // read the date before loadAnswerContent overwrites question.answer with the content
       this.lastUpdated = answersMeta[question.answer] || null;
@@ -82,6 +86,7 @@ export class QuestionInfoPage implements OnInit, OnDestroy {
     }
 
     this.resultsService.setResult({ id: this.question.id, correctness: 100 });
+    this.attemptsService.recordAttempt(this.question.id, 100, AttemptSources.theory);
     this.streakService.recordActivity();
 
     if (this.redirectedFromQuiz) {
@@ -90,12 +95,6 @@ export class QuestionInfoPage implements OnInit, OnDestroy {
         this.backToQuiz();
       }, 100);
     }
-  }
-
-  public levelColor(level: QuestionLevels): Colors {
-    if (level === QuestionLevels.junior) return Colors.success;
-    if (level === QuestionLevels.middle) return Colors.warning;
-    return Colors.danger;
   }
 
   public backToQuiz(): void {

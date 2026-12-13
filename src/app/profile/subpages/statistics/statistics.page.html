@@ -1,0 +1,281 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/profile" [text]="'COMMON.BACK' | translate"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ 'STATISTICS.TITLE' | translate }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  @if (statistics; as stats) {
+    <div class="container">
+
+      <!-- Overall progress -->
+      <section class="overview">
+        <div class="overview__ring">
+          <svg class="progress-ring" viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="progress-ring__track" cx="60" cy="60" [attr.r]="ringRadius"></circle>
+            @if (stats.overall.averageCorrectness > 0) {
+              <circle
+                class="progress-ring__value"
+                cx="60"
+                cy="60"
+                [attr.r]="ringRadius"
+                [attr.stroke-dasharray]="ringCircumference"
+                [attr.stroke-dashoffset]="ringDashOffset">
+              </circle>
+            }
+          </svg>
+          <div class="overview__ring-label">
+            <span class="overview__percent">{{ stats.overall.averageCorrectness }}%</span>
+            <span class="overview__caption">{{ 'STATISTICS.OVERVIEW.PROGRESS' | translate }}</span>
+          </div>
+        </div>
+
+        <ul class="legend">
+          <li class="legend__row legend__row--success">
+            <span class="legend__dot"></span>
+            <span class="legend__label">{{ 'STATISTICS.OVERVIEW.MASTERED' | translate }}</span>
+            <span class="legend__value">{{ stats.overall.masteredCount }}</span>
+          </li>
+          <li class="legend__row legend__row--warning">
+            <span class="legend__dot"></span>
+            <span class="legend__label">{{ 'STATISTICS.OVERVIEW.IN_PROGRESS' | translate }}</span>
+            <span class="legend__value">{{ stats.overall.inProgressCount }}</span>
+          </li>
+          <li class="legend__row legend__row--medium">
+            <span class="legend__dot"></span>
+            <span class="legend__label">{{ 'STATISTICS.OVERVIEW.NOT_STARTED' | translate }}</span>
+            <span class="legend__value">{{ stats.overall.notStartedCount }}</span>
+          </li>
+        </ul>
+
+        <div class="distribution" aria-hidden="true">
+          <div class="distribution__part distribution__part--success" [style.width.%]="shareOfQuestions(stats.overall.masteredCount)"></div>
+          <div class="distribution__part distribution__part--warning" [style.width.%]="shareOfQuestions(stats.overall.inProgressCount)"></div>
+        </div>
+
+        <p class="overview__total">
+          {{ 'STATISTICS.OVERVIEW.QUESTIONS_TOTAL' | translate: { count: stats.overall.questionsCount } }}
+        </p>
+      </section>
+
+      <!-- Key numbers -->
+      <h2 class="section-header">{{ 'STATISTICS.KEY_NUMBERS' | translate }}</h2>
+      <div class="kpi-grid">
+        @for (card of kpiCards; track card.labelKey) {
+          <div class="kpi-card kpi-card--{{ card.color }}">
+            <div class="kpi-card__value">{{ card.value }}</div>
+            <div class="kpi-card__label">{{ card.labelKey | translate }}</div>
+            @if (card.caption) {
+              <div class="kpi-card__caption">{{ card.caption }}</div>
+            }
+            <ion-icon [name]="card.icon" class="kpi-card__icon" aria-hidden="true"></ion-icon>
+          </div>
+        }
+      </div>
+
+      @if (stats.attemptsCount === 0) {
+        <div class="empty-card">
+          <div class="item-icon item-icon--primary">
+            <ion-icon name="hourglass" aria-hidden="true"></ion-icon>
+          </div>
+          <div>
+            <h3 class="empty-card__title">{{ 'STATISTICS.EMPTY.TITLE' | translate }}</h3>
+            <p class="empty-card__text">{{ 'STATISTICS.EMPTY.TEXT' | translate }}</p>
+          </div>
+        </div>
+      } @else {
+        <!-- Activity by day -->
+        <h2 class="section-header">{{ 'STATISTICS.ACTIVITY.TITLE' | translate }}</h2>
+        <ion-segment class="range-switch" [value]="selectedRangeDays" (ionChange)="selectRange($event)">
+          @for (rangeDays of activityRangeOptions; track rangeDays) {
+            <ion-segment-button [value]="rangeDays">
+              <ion-label>{{ 'STATISTICS.ACTIVITY.RANGE' | translate: { count: rangeDays } }}</ion-label>
+            </ion-segment-button>
+          }
+        </ion-segment>
+
+        <section class="card activity-chart">
+          @if (activitySummary; as summary) {
+            <div class="activity-chart__summary" aria-live="polite">
+              <span class="activity-chart__summary-title">{{ summary.title }}</span>
+              <span class="activity-chart__summary-value">{{ formatDuration(summary.studyTimeMs) }}</span>
+              <span class="activity-chart__summary-caption">
+                {{ 'STATISTICS.ACTIVITY.ANSWERS_COUNT' | translate: { count: summary.attemptsCount } }}
+              </span>
+            </div>
+          }
+
+          <div class="activity-chart__bars" [class.activity-chart__bars--dense]="!isWeekRange">
+            @for (bar of activityBars; track bar.dayStart) {
+              <button
+                type="button"
+                class="activity-chart__bar"
+                [class.activity-chart__bar--today]="bar.isToday"
+                [class.activity-chart__bar--selected]="bar.dayStart === selectedBar?.dayStart"
+                [attr.aria-pressed]="bar.dayStart === selectedBar?.dayStart"
+                [attr.aria-label]="bar.fullLabel + ': ' + formatDuration(bar.studyTimeMs)"
+                (click)="toggleBar(bar)">
+                <span class="activity-chart__column">
+                  <span
+                    class="activity-chart__fill"
+                    [class.activity-chart__fill--empty]="bar.attemptsCount === 0"
+                    [style.height.%]="bar.heightPercent">
+                  </span>
+                </span>
+                <span class="activity-chart__label">{{ bar.shortLabel }}</span>
+              </button>
+            }
+          </div>
+
+          <p class="activity-chart__hint">{{ 'STATISTICS.ACTIVITY.HINT' | translate }}</p>
+        </section>
+
+        <!-- Time of day -->
+        <h2 class="section-header">{{ 'STATISTICS.DAY_PERIODS.TITLE' | translate }}</h2>
+        <section class="card">
+          @if (busiestPeriod) {
+            <p class="card__lead">{{ dayPeriodViews[busiestPeriod].busiestKey | translate }}</p>
+          }
+          @for (periodActivity of stats.dayPeriodActivity; track periodActivity.period) {
+            @let periodView = dayPeriodViews[periodActivity.period];
+            <div class="bar-row" [class.bar-row--busiest]="periodActivity.period === busiestPeriod">
+              <div class="item-icon item-icon--{{ periodView.color }}">
+                <ion-icon [name]="periodView.icon" aria-hidden="true"></ion-icon>
+              </div>
+              <span class="bar-row__label">{{ periodView.labelKey | translate }}</span>
+              <div class="bar-row__track">
+                <div
+                  class="bar-row__fill bar-row__fill--{{ periodView.color }}"
+                  [style.width.%]="periodBarPercent(periodActivity.attemptsCount)">
+                </div>
+              </div>
+              <span class="bar-row__value">{{ periodActivity.attemptsCount }}</span>
+            </div>
+          }
+        </section>
+      }
+
+      <!-- Progress by level -->
+      <h2 class="section-header">{{ 'STATISTICS.BY_LEVEL' | translate }}</h2>
+      <section class="card">
+        @for (group of stats.levelGroups; track group.name) {
+          <div class="group-row">
+            <div class="group-row__head">
+              <span class="level-pill level-pill--{{ levelColor(group.name) }}">{{ group.name }}</span>
+              <span class="group-row__count">
+                {{ 'STATISTICS.GROUP_MASTERED' | translate: { mastered: group.masteredCount, total: group.questionsCount } }}
+              </span>
+              <span class="group-row__percent">{{ group.averageCorrectness }}%</span>
+            </div>
+            <div class="group-row__track">
+              <div
+                class="group-row__fill group-row__fill--{{ levelColor(group.name) }}"
+                [style.width.%]="group.averageCorrectness">
+              </div>
+            </div>
+          </div>
+        }
+      </section>
+
+      <!-- Progress by category -->
+      <h2 class="section-header">{{ 'STATISTICS.BY_CATEGORY' | translate }}</h2>
+      <section class="card">
+        @for (group of stats.categoryGroups; track group.name) {
+          <div class="group-row">
+            <div class="group-row__head">
+              <span class="group-row__name">
+                @if (group.name) {
+                  {{ group.name }}
+                } @else {
+                  {{ 'STATISTICS.OTHER_CATEGORY' | translate }}
+                }
+              </span>
+              <span class="group-row__count">
+                {{ 'STATISTICS.GROUP_MASTERED' | translate: { mastered: group.masteredCount, total: group.questionsCount } }}
+              </span>
+              <span class="group-row__percent">{{ group.averageCorrectness }}%</span>
+            </div>
+            <div class="group-row__track">
+              <div class="group-row__fill group-row__fill--primary" [style.width.%]="group.averageCorrectness"></div>
+            </div>
+          </div>
+        }
+      </section>
+
+      <!-- Weakest questions -->
+      @if (stats.weakestQuestions.length > 0) {
+        <h2 class="section-header">{{ 'STATISTICS.WEAKEST.TITLE' | translate }}</h2>
+        <p class="section-hint">{{ 'STATISTICS.WEAKEST.HINT' | translate }}</p>
+        <ion-list [inset]="true">
+          @for (activity of stats.weakestQuestions; track activity.question.id) {
+            <ion-item button detail="false" (click)="openQuestion(activity.question.id)">
+              <div slot="start" class="percent-badge percent-badge--{{ progressColor(activity.correctness) }}">
+                {{ activity.correctness }}%
+              </div>
+              <ion-label>
+                <h3 class="question-name">{{ activity.question.name }}</h3>
+                <p class="question-meta">
+                  {{ 'QUIZ.NUMBER' | translate: { id: activity.question.id } }}
+                  @if (activity.attemptsCount > 0) {
+                    · {{ 'STATISTICS.ATTEMPTS_COUNT' | translate: { count: activity.attemptsCount } }}
+                  }
+                </p>
+              </ion-label>
+              <ion-icon name="chevron-forward" slot="end" class="chevron-icon" aria-hidden="true"></ion-icon>
+            </ion-item>
+          }
+        </ion-list>
+      }
+
+      <!-- Questions that took the most time -->
+      @if (stats.longestStudiedQuestions.length > 0) {
+        <h2 class="section-header">{{ 'STATISTICS.LONGEST.TITLE' | translate }}</h2>
+        <ion-list [inset]="true">
+          @for (activity of stats.longestStudiedQuestions; track activity.question.id) {
+            <ion-item button detail="false" (click)="openQuestion(activity.question.id)">
+              <div slot="start" class="item-icon item-icon--tertiary">
+                <ion-icon name="hourglass" aria-hidden="true"></ion-icon>
+              </div>
+              <ion-label>
+                <h3 class="question-name">{{ activity.question.name }}</h3>
+                <p class="question-meta">
+                  {{ formatDuration(activity.studyTimeMs) }}
+                  · {{ 'STATISTICS.ATTEMPTS_COUNT' | translate: { count: activity.attemptsCount } }}
+                  · {{ activity.correctness }}%
+                </p>
+              </ion-label>
+              <ion-icon name="chevron-forward" slot="end" class="chevron-icon" aria-hidden="true"></ion-icon>
+            </ion-item>
+          }
+        </ion-list>
+      }
+
+      <!-- Recent answers -->
+      @if (stats.recentAttempts.length > 0) {
+        <h2 class="section-header">{{ 'STATISTICS.RECENT.TITLE' | translate }}</h2>
+        <ion-list [inset]="true">
+          @for (answered of stats.recentAttempts; track $index) {
+            @let sourceView = attemptSourceViews[answered.attempt.source];
+            <ion-item button detail="false" (click)="openQuestion(answered.question.id)">
+              <div slot="start" class="item-icon item-icon--{{ sourceView.color }}">
+                <ion-icon [name]="sourceView.icon" aria-hidden="true"></ion-icon>
+              </div>
+              <ion-label>
+                <h3 class="question-name">{{ answered.question.name }}</h3>
+                <p class="question-meta">{{ describeAttempt(answered.attempt) }}</p>
+              </ion-label>
+              <ion-icon name="chevron-forward" slot="end" class="chevron-icon" aria-hidden="true"></ion-icon>
+            </ion-item>
+          }
+        </ion-list>
+      }
+
+      <p class="footnote">
+        {{ 'STATISTICS.FOOTNOTE' | translate: { minutes: maxCountedAttemptMinutes } }}
+      </p>
+    </div>
+  }
+</ion-content>

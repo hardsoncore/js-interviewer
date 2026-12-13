@@ -189,6 +189,14 @@ ion-select::part(text) {
   }
 }
 
+.item-icon--statistics {
+  background: rgba(var(--ion-color-secondary-rgb), 0.16);
+
+  ion-icon {
+    color: var(--ion-color-secondary);
+  }
+}
+
 .item-icon--language {
   background: rgba(var(--ion-color-primary-rgb), 0.14);
 

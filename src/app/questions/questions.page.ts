@@ -7,8 +7,7 @@ import { QuestionsService } from 'src/app/services/questions.service';
 import { Question, Results } from 'src/app/models/question.model';
 import { QueryParams } from 'src/app/models/app.model';
 import { ResultsService } from 'src/app/services/results.service';
-import { QuestionLevels } from 'src/app/enums/questions.enum';
-import { Colors } from 'src/app/enums/app.enum';
+import { getLevelColor, getProgressColor } from 'src/app/utils/question-colors';
 import { IonicModule } from '@ionic/angular';
 import type { InfiniteScrollCustomEvent } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -31,6 +30,8 @@ export class QuestionsPage implements OnInit, OnDestroy {
   visibleQuestions: Question[] = [];
   results: Results[];
   percentById = new Map<number, number>();
+  readonly levelColor = getLevelColor;
+  readonly progressColor = getProgressColor;
 
   private destroy$ = new Subject<void>();
 
@@ -83,18 +84,6 @@ export class QuestionsPage implements OnInit, OnDestroy {
 
   public getPercent(id: number): number {
     return this.percentById.get(Number(id)) ?? 0;
-  }
-
-  public levelColor(level: QuestionLevels): Colors {
-    if (level === QuestionLevels.junior) return Colors.success;
-    if (level === QuestionLevels.middle) return Colors.warning;
-    return Colors.danger;
-  }
-
-  public progressColor(percent: number): Colors {
-    if (percent < 33) return Colors.danger;
-    if (percent < 66) return Colors.warning;
-    return Colors.success;
   }
 
   public clickOnQuestion(question: Question): void {

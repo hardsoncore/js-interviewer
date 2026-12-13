@@ -11,6 +11,10 @@ const routes: Routes = [
     path: 'how-to-learn',
     loadChildren: () => import('./subpages/how-to-learn/how-to-learn.module').then( m => m.HowToLearnPageModule)
   },
+  {
+    path: 'statistics',
+    loadChildren: () => import('./subpages/statistics/statistics.module').then(module => module.StatisticsPageModule)
+  },
 ];
 
 @NgModule({

@@ -56,6 +56,16 @@
       </ion-row>
     </ion-grid>
 
+    <ion-list [inset]="true">
+      <ion-item lines="none" button detail="false" (click)="goToStatistics()">
+        <div slot="start" class="item-icon item-icon--statistics">
+          <ion-icon name="stats-chart"></ion-icon>
+        </div>
+        <ion-label>{{ 'PROFILE.STATISTICS' | translate }}</ion-label>
+        <ion-icon name="chevron-forward" slot="end" class="chevron-icon"></ion-icon>
+      </ion-item>
+    </ion-list>
+
     <ion-list-header class="section-header">{{ 'PROFILE.SETTINGS' | translate }}</ion-list-header>
     <ion-list [inset]="true">
       <ion-item>

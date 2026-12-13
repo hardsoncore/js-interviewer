@@ -11,6 +11,7 @@ import { ThemeService } from 'src/app/services/theme.service';
 import { ProfileService } from 'src/app/services/profile.service';
 import { ResultsService } from 'src/app/services/results.service';
 import { StreakService } from 'src/app/services/streak.service';
+import { AttemptsService } from 'src/app/services/attempts.service';
 import { AppService } from 'src/app/services/app.service';
 import { Languages, Themes } from 'src/app/enums/app.enum';
 
@@ -22,6 +23,7 @@ describe('ProfilePage', () => {
   let profileServiceMock: { profile: Observable<typeof profile> };
   let resultsServiceMock: { getAveragePercent: jasmine.Spy; setResults: jasmine.Spy };
   let streakServiceMock: { streak$: Observable<number>; hasActivityToday$: Observable<boolean> };
+  let attemptsServiceMock: { clearAttempts: jasmine.Spy };
   let appServiceMock: { appVersion: string; language: Languages };
   let routerMock: { navigate: jasmine.Spy };
   let alertMock: { present: jasmine.Spy; onDidDismiss: jasmine.Spy };
@@ -40,6 +42,7 @@ describe('ProfilePage', () => {
       setResults: jasmine.createSpy('setResults'),
     };
     streakServiceMock = { streak$: of(5), hasActivityToday$: of(true) };
+    attemptsServiceMock = { clearAttempts: jasmine.createSpy('clearAttempts') };
     appServiceMock = { appVersion: 'v1.2.3', language: Languages.eng };
     routerMock = { navigate: jasmine.createSpy('navigate') };
 
@@ -56,6 +59,7 @@ describe('ProfilePage', () => {
         { provide: ProfileService, useValue: profileServiceMock },
         { provide: ResultsService, useValue: resultsServiceMock },
         { provide: StreakService, useValue: streakServiceMock },
+        { provide: AttemptsService, useValue: attemptsServiceMock },
         { provide: AppService, useValue: appServiceMock },
         { provide: Router, useValue: routerMock },
         { provide: AlertController, useValue: alertControllerMock },
@@ -154,8 +158,15 @@ describe('ProfilePage', () => {
     });
   });
 
+  describe('goToStatistics', () => {
+    it('should navigate to the statistics subpage', () => {
+      component.goToStatistics();
+      expect(routerMock.navigate).toHaveBeenCalledWith(['tabs/profile/statistics']);
+    });
+  });
+
   describe('clearResults', () => {
-    it('should clear results when the user confirms', async () => {
+    it('should clear results and the answer history when the user confirms', async () => {
       dismissRole = 'ok';
       // location.reload() cannot be stubbed in the test browser; make setResults throw a
       // sentinel so execution stops before reload() while still proving it was called.
@@ -164,6 +175,7 @@ describe('ProfilePage', () => {
       await component.clearResults().catch(() => undefined);
 
       expect(alertControllerMock.create).toHaveBeenCalled();
+      expect(attemptsServiceMock.clearAttempts).toHaveBeenCalled();
       expect(resultsServiceMock.setResults).toHaveBeenCalledWith([]);
     });
 
@@ -174,6 +186,7 @@ describe('ProfilePage', () => {
 
       expect(alertControllerMock.create).toHaveBeenCalled();
       expect(resultsServiceMock.setResults).not.toHaveBeenCalled();
+      expect(attemptsServiceMock.clearAttempts).not.toHaveBeenCalled();
     });
   });
 

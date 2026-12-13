@@ -12,6 +12,7 @@ import { ThemeService } from 'src/app/services/theme.service';
 import { ResultsService } from 'src/app/services/results.service';
 import { AppService } from 'src/app/services/app.service';
 import { StreakService } from '../services/streak.service';
+import { AttemptsService } from '../services/attempts.service';
 import { NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -30,6 +31,7 @@ export class ProfilePage implements OnInit, OnDestroy {
   private profileService = inject(ProfileService);
   private resultsService = inject(ResultsService);
   private streakService = inject(StreakService);
+  private attemptsService = inject(AttemptsService);
   private appService = inject(AppService);
   private translate = inject(TranslateService);
 
@@ -91,9 +93,14 @@ export class ProfilePage implements OnInit, OnDestroy {
     this.router.navigate(['tabs/profile/how-to-learn']);
   }
 
+  public goToStatistics(): void {
+    this.router.navigate(['tabs/profile/statistics']);
+  }
+
   public async clearResults() {
     const usersChoise = await this._presentAlert();
     if (usersChoise === 'ok') {
+      this.attemptsService.clearAttempts();
       this.resultsService.setResults([]);
       location.reload();
     }

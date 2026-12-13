@@ -12,6 +12,8 @@ import { QuestionInfoPage } from './question-info.page';
 import { QuestionsService } from 'src/app/services/questions.service';
 import { ResultsService } from 'src/app/services/results.service';
 import { StreakService } from 'src/app/services/streak.service';
+import { AttemptsService } from 'src/app/services/attempts.service';
+import { AttemptSources } from 'src/app/enums/statistics.enum';
 import { QueryParams } from 'src/app/models/app.model';
 import { Question } from 'src/app/models/question.model';
 import { QuestionCategories, QuestionLevels } from 'src/app/enums/questions.enum';
@@ -36,6 +38,7 @@ describe('QuestionInfoPage', () => {
   let questionsServiceMock: { questions: BehaviorSubject<Question[]> };
   let resultsServiceMock: { setResult: jasmine.Spy };
   let streakServiceMock: { recordActivity: jasmine.Spy };
+  let attemptsServiceMock: { startAttemptTimer: jasmine.Spy; recordAttempt: jasmine.Spy };
   let httpMock: { get: jasmine.Spy };
   let queryParams$: BehaviorSubject<QueryParams>;
 
@@ -47,6 +50,10 @@ describe('QuestionInfoPage', () => {
     questionsServiceMock = { questions: new BehaviorSubject<Question[]>(questions) };
     resultsServiceMock = { setResult: jasmine.createSpy('setResult') };
     streakServiceMock = { recordActivity: jasmine.createSpy('recordActivity') };
+    attemptsServiceMock = {
+      startAttemptTimer: jasmine.createSpy('startAttemptTimer'),
+      recordAttempt: jasmine.createSpy('recordAttempt'),
+    };
     httpMock = { get: jasmine.createSpy('get').and.returnValue(of('# Answer content')) };
 
     TestBed.configureTestingModule({
@@ -57,6 +64,7 @@ describe('QuestionInfoPage', () => {
         { provide: QuestionsService, useValue: questionsServiceMock },
         { provide: ResultsService, useValue: resultsServiceMock },
         { provide: StreakService, useValue: streakServiceMock },
+        { provide: AttemptsService, useValue: attemptsServiceMock },
         { provide: HttpClient, useValue: httpMock },
         provideTranslateService({ loader: provideTranslateLoader(StaticTranslateLoader), fallbackLang: Languages.eng, lang: Languages.eng }),
       ],
@@ -80,6 +88,7 @@ describe('QuestionInfoPage', () => {
       expect(component.question.id).toBe(2);
       expect(httpMock.get).toHaveBeenCalledWith('answers/2.md', { responseType: 'text' });
       expect(component.question.answer).toBe('# Answer content');
+      expect(attemptsServiceMock.startAttemptTimer).toHaveBeenCalledWith(2);
     });
 
     it('should set redirectedFromQuiz when the fromQuiz param is present', () => {
@@ -106,10 +115,11 @@ describe('QuestionInfoPage', () => {
       return { detail: { checked } } as CustomEvent;
     }
 
-    it('should record the result and streak when checked', () => {
+    it('should record the result, the attempt and the streak when checked', () => {
       component.markAsComplete(checkedEvent(true));
 
       expect(resultsServiceMock.setResult).toHaveBeenCalledWith({ id: 2, correctness: 100 });
+      expect(attemptsServiceMock.recordAttempt).toHaveBeenCalledWith(2, 100, AttemptSources.theory);
       expect(streakServiceMock.recordActivity).toHaveBeenCalled();
     });
 
@@ -117,6 +127,7 @@ describe('QuestionInfoPage', () => {
       component.markAsComplete(checkedEvent(false));
 
       expect(resultsServiceMock.setResult).not.toHaveBeenCalled();
+      expect(attemptsServiceMock.recordAttempt).not.toHaveBeenCalled();
       expect(streakServiceMock.recordActivity).not.toHaveBeenCalled();
     });
 

@@ -1,0 +1,580 @@
+$accent-colors: primary, secondary, tertiary, success, warning, danger, medium;
+
+.container {
+  max-width: 720px;
+  margin: 1rem auto 2rem;
+  padding: 0 1rem;
+}
+
+.container > * {
+  animation: fade-up 0.45s ease both;
+}
+
+@for $i from 1 through 12 {
+  .container > *:nth-child(#{$i}) {
+    animation-delay: #{($i - 1) * 0.04}s;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .container > * {
+    animation: none;
+  }
+}
+
+/* ---------- Shared blocks ---------- */
+.section-header {
+  margin: 1.75rem 0 0.6rem;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ion-color-medium);
+}
+
+.section-hint {
+  margin: -0.3rem 0 0.6rem;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--ion-color-medium);
+}
+
+.card {
+  padding: 1rem;
+  border: 1px solid rgba(var(--ion-color-medium-rgb), 0.3);
+  border-radius: 16px;
+}
+
+.card__lead {
+  margin: 0 0 0.75rem;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.item-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  flex-shrink: 0;
+
+  ion-icon {
+    font-size: 18px;
+  }
+}
+
+@each $color in $accent-colors {
+  .item-icon--#{$color} {
+    background: rgba(var(--ion-color-#{$color}-rgb), 0.14);
+
+    ion-icon {
+      color: var(--ion-color-#{$color});
+    }
+  }
+}
+
+/* ---------- Overview ---------- */
+.overview {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 1rem 1.25rem;
+  padding: 1.25rem;
+  border-radius: 20px;
+  background: linear-gradient(
+    135deg,
+    rgba(var(--ion-color-primary-rgb), 0.14),
+    rgba(var(--ion-color-tertiary-rgb), 0.1)
+  );
+}
+
+.overview__ring {
+  position: relative;
+  width: 120px;
+  height: 120px;
+}
+
+.progress-ring {
+  width: 100%;
+  height: 100%;
+  // the circle starts drawing at three o'clock; turning it makes the progress start at the top
+  transform: rotate(-90deg);
+}
+
+.progress-ring__track,
+.progress-ring__value {
+  fill: none;
+  stroke-width: 10;
+}
+
+.progress-ring__track {
+  stroke: rgba(var(--ion-color-medium-rgb), 0.2);
+}
+
+.progress-ring__value {
+  stroke: var(--ion-color-primary);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.8s ease;
+}
+
+.overview__ring-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.overview__percent {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.overview__caption {
+  font-size: 12px;
+  color: var(--ion-color-medium);
+}
+
+.overview__total {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 13px;
+  color: var(--ion-color-medium);
+}
+
+.legend {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legend__row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 14px;
+}
+
+.legend__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.legend__label {
+  flex: 1;
+  color: var(--ion-color-medium);
+}
+
+.legend__value {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.legend__row--success .legend__dot {
+  background: var(--ion-color-success);
+}
+
+.legend__row--warning .legend__dot {
+  background: var(--ion-color-warning);
+}
+
+.legend__row--medium .legend__dot {
+  background: rgba(var(--ion-color-medium-rgb), 0.35);
+}
+
+// The part of the bar that is not covered by the two segments shows the questions that are not started yet.
+.distribution {
+  grid-column: 1 / -1;
+  display: flex;
+  height: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(var(--ion-color-medium-rgb), 0.2);
+}
+
+.distribution__part {
+  height: 100%;
+  transition: width 0.6s ease;
+
+  &--success {
+    background: var(--ion-color-success);
+  }
+
+  &--warning {
+    background: var(--ion-color-warning);
+  }
+}
+
+/* ---------- Key numbers ---------- */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+@media (min-width: 600px) {
+  .kpi-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.kpi-card {
+  position: relative;
+  min-height: 96px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+@each $color in $accent-colors {
+  .kpi-card--#{$color} {
+    background: rgba(var(--ion-color-#{$color}-rgb), 0.12);
+
+    .kpi-card__icon {
+      color: var(--ion-color-#{$color});
+    }
+  }
+}
+
+.kpi-card__value {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi-card__label {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--ion-color-medium);
+}
+
+.kpi-card__caption {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--ion-color-medium);
+  opacity: 0.85;
+}
+
+.kpi-card__icon {
+  position: absolute;
+  right: 5px;
+  bottom: 0;
+  font-size: 64px;
+  opacity: 0.14;
+  transform: rotate(-8deg);
+  pointer-events: none;
+}
+
+/* ---------- Empty state ---------- */
+.empty-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+  margin-top: 1.75rem;
+  padding: 1rem;
+  border: 1px dashed rgba(var(--ion-color-medium-rgb), 0.5);
+  border-radius: 16px;
+}
+
+.empty-card__title {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.empty-card__text {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--ion-color-medium);
+}
+
+/* ---------- Activity chart ---------- */
+.range-switch {
+  margin-bottom: 0.6rem;
+}
+
+.activity-chart__summary {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 1rem;
+}
+
+.activity-chart__summary-title,
+.activity-chart__summary-caption {
+  font-size: 13px;
+  color: var(--ion-color-medium);
+}
+
+.activity-chart__summary-title::first-letter {
+  text-transform: uppercase;
+}
+
+.activity-chart__summary-value {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.activity-chart__bars {
+  display: flex;
+  gap: 6px;
+
+  &--dense {
+    gap: 2px;
+  }
+}
+
+.activity-chart__bar {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+// The column has a fixed height, so the percentage height of the fill is measured against it.
+.activity-chart__column {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  height: 120px;
+}
+
+.activity-chart__fill {
+  width: 100%;
+  min-height: 4px;
+  border-radius: 6px 6px 3px 3px;
+  background: rgba(var(--ion-color-primary-rgb), 0.55);
+  transition: height 0.4s ease, background 0.2s ease;
+
+  &--empty {
+    background: rgba(var(--ion-color-medium-rgb), 0.18);
+  }
+}
+
+.activity-chart__bar--today .activity-chart__fill:not(.activity-chart__fill--empty) {
+  background: var(--ion-color-primary);
+}
+
+.activity-chart__bar--selected .activity-chart__fill {
+  background: var(--ion-color-secondary);
+}
+
+.activity-chart__bar--selected .activity-chart__fill.activity-chart__fill--empty {
+  background: rgba(var(--ion-color-secondary-rgb), 0.45);
+}
+
+.activity-chart__label {
+  height: 14px;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--ion-color-medium);
+  white-space: nowrap;
+}
+
+.activity-chart__bar--today .activity-chart__label {
+  font-weight: 700;
+  color: var(--ion-color-primary);
+}
+
+.activity-chart__hint {
+  margin: 0.75rem 0 0;
+  font-size: 12px;
+  color: var(--ion-color-medium);
+  text-align: center;
+}
+
+/* ---------- Time of day ---------- */
+.bar-row {
+  display: grid;
+  grid-template-columns: 32px 5.5rem 1fr 2.5rem;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 6px 0;
+}
+
+.bar-row__label {
+  font-size: 14px;
+}
+
+.bar-row--busiest .bar-row__label {
+  font-weight: 700;
+}
+
+.bar-row__track {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(var(--ion-color-medium-rgb), 0.2);
+  overflow: hidden;
+}
+
+.bar-row__fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.5s ease;
+}
+
+@each $color in $accent-colors {
+  .bar-row__fill--#{$color} {
+    background: var(--ion-color-#{$color});
+  }
+}
+
+.bar-row__value {
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* ---------- Progress by group ---------- */
+.group-row + .group-row {
+  margin-top: 1rem;
+}
+
+.group-row__head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.45rem;
+}
+
+.group-row__name {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.group-row__count {
+  flex: 1;
+  font-size: 13px;
+  color: var(--ion-color-medium);
+}
+
+.group-row__percent {
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.group-row__track {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(var(--ion-color-medium-rgb), 0.2);
+  overflow: hidden;
+}
+
+.group-row__fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.5s ease;
+}
+
+@each $color in $accent-colors {
+  .group-row__fill--#{$color} {
+    background: var(--ion-color-#{$color});
+  }
+}
+
+/* ---------- Question lists ---------- */
+// Ionic sets the margins of an inset list with a more specific selector, so they are overridden the same way as on the profile page.
+:host::ng-deep ion-list {
+  margin: 0 !important;
+  border: 1px solid rgba(var(--ion-color-medium-rgb), 0.3);
+  border-radius: 16px;
+}
+
+:host::ng-deep ion-list ion-item {
+  --padding-top: 10px;
+  --padding-bottom: 10px;
+  --inner-border-width: 0;
+  --border-width: 0 0 1px 0;
+  --border-color: rgba(var(--ion-color-medium-rgb), 0.2);
+}
+
+:host::ng-deep ion-list ion-item:last-child {
+  --border-width: 0;
+}
+
+.question-name {
+  display: -webkit-box;
+  margin-bottom: 0.3rem;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: normal;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.question-meta {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.percent-badge {
+  min-width: 48px;
+  padding: 5px 8px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+
+  &--success {
+    background: rgba(var(--ion-color-success-rgb), 0.16);
+    color: var(--ion-color-success-shade);
+  }
+
+  &--warning {
+    background: rgba(var(--ion-color-warning-rgb), 0.18);
+    color: var(--ion-color-warning-shade);
+  }
+
+  &--danger {
+    background: rgba(var(--ion-color-danger-rgb), 0.15);
+    color: var(--ion-color-danger-shade);
+  }
+}
+
+.chevron-icon {
+  font-size: 16px;
+  color: var(--ion-color-medium);
+}
+
+.footnote {
+  margin: 1.75rem 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ion-color-medium);
+  text-align: center;
+}

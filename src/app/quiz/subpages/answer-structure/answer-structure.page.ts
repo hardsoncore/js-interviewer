@@ -8,6 +8,8 @@ import { Question } from 'src/app/models/question.model';
 import { QueryParams } from 'src/app/models/app.model';
 import { ResultsService } from 'src/app/services/results.service';
 import { StreakService } from 'src/app/services/streak.service';
+import { AttemptsService } from 'src/app/services/attempts.service';
+import { AttemptSources } from 'src/app/enums/statistics.enum';
 import { IonicModule } from '@ionic/angular';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -25,6 +27,7 @@ export class AnswerStructurePage implements OnInit, OnDestroy {
   private questionsService = inject(QuestionsService);
   private resultsService = inject(ResultsService);
   private streakService = inject(StreakService);
+  private attemptsService = inject(AttemptsService);
 
   questionId: number;
   question: Question;
@@ -58,6 +61,7 @@ export class AnswerStructurePage implements OnInit, OnDestroy {
     const correctness = this._calculateCorrectness();
 
     this.resultsService.setResult({ id: this.question.id, correctness });
+    this.attemptsService.recordAttempt(this.question.id, correctness, AttemptSources.quiz);
     this.streakService.recordActivity();
     this.backToQuiz(true);
   }
